@@ -1,0 +1,15 @@
+# Build directories
+build/
+cmake-build-debug/
+bin/
+
+# Temporary files
+*.VurTuJ
+*.user
+*.autosave
+.DS_Store
+
+# Object files (compiled code)
+*.o
+*.obj
+*.exe
