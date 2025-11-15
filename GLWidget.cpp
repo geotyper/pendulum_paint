@@ -24,26 +24,33 @@ void GLWidget::initializeGL()
 void GLWidget::resizeGL(int w, int h)
 {
     glViewport(0, 0, w, h);
-
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-
-    float aspect = (h == 0) ? 1.0f : float(w) / float(h);
-
-    // Простая ортографическая проекция [-1;1] с учётом aspect
-    if (aspect >= 1.0f) {
-        glOrtho(-aspect, aspect, -1.0, 1.0, -1.0, 1.0);
-    } else {
-        glOrtho(-1.0, 1.0, -1.0 / aspect, 1.0 / aspect, -1.0, 1.0);
-    }
-
-    glMatrixMode(GL_MODELVIEW);
+    // Проекцию будем ставить в paintGL в зависимости от m_zoom
 }
+
 
 void GLWidget::paintGL()
 {
     glClear(GL_COLOR_BUFFER_BIT);
 
+    // --- Projection с учётом зума ---
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+
+    float w = float(width());
+    float h = float(height());
+    float aspect = (h == 0.0f) ? 1.0f : w / h;
+
+    if (aspect >= 1.0f) {
+        float x = aspect / m_zoom;
+        float y = 1.0f   / m_zoom;
+        glOrtho(-x, x, -y, y, -1.0, 1.0);
+    } else {
+        float x = 1.0f        / m_zoom;
+        float y = (1.0f/aspect) / m_zoom;
+        glOrtho(-x, x, -y, y, -1.0, 1.0);
+    }
+
+    glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 
     const auto& path = m_sim.path();
@@ -60,7 +67,7 @@ void GLWidget::paintGL()
     }
     glEnd();
 
-    // Можно поверх выделить текущую точку
+    // Текущая точка
     const QVector2D& last = path.back();
     glPointSize(5.0f);
     glBegin(GL_POINTS);
@@ -70,7 +77,7 @@ void GLWidget::paintGL()
 
 void GLWidget::onFrame()
 {
-    const float dt = 0.01f;        // 10 мс шага
+    const float dt = 0.001f;        // 10 мс шага
     for (int i = 0; i < 5; ++i) {  // 5 шагов на кадр
         m_sim.step(dt);
     }
@@ -93,3 +100,13 @@ void GLWidget::resetSimulation()
     m_sim.reset();
     update();
 }
+
+void GLWidget::setZoom(float z)
+{
+    if (z < 0.1f) z = 0.1f;
+    if (z > 10.0f) z = 10.0f;
+
+    m_zoom = z;
+    update();     // paintGL сам пересчитает проекцию
+}
+

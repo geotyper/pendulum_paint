@@ -27,9 +27,11 @@ private slots:
 
 public slots:
     void resetSimulation();
+    void setZoom(float z);
 
 private:
     Simulation m_sim;
     QTimer     m_timer;
     float      m_timeAccum = 0.0f;
+    float      m_zoom = 1.0f;
 };

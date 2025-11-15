@@ -4,6 +4,7 @@
 
 class GLWidget;
 class QDoubleSpinBox;
+class QSlider;
 
 class MainWindow : public QMainWindow
 {
@@ -20,6 +21,13 @@ private:
     QDoubleSpinBox* m_spinTableOx    = nullptr;
     QDoubleSpinBox* m_spinTableOy    = nullptr;
     QDoubleSpinBox* m_spinTableDamp  = nullptr;
+    QDoubleSpinBox* m_spinTableRot   = nullptr;
+
+    QDoubleSpinBox* m_spinPendAmp  = nullptr;
+    QDoubleSpinBox* m_spinTableAmp = nullptr;
+
+
+    QSlider*        m_zoomSlider     = nullptr;
 
     void createActionsAndMenus();
     void createDockControls();
