@@ -73,12 +73,14 @@ void MainWindow::createDockControls()
     Simulation& sim = m_glWidget->simulation();
 
     // --- создаём спины ---
-    m_spinPendK     = mkSpin(0.01, 20.0, 0.1);
-    m_spinPendDamp  = mkSpin(0.0,  2.0, 0.01);
-    m_spinTableOx   = mkSpin(0.0,  15.0, 0.01);
-    m_spinTableOy   = mkSpin(0.0,  15.0, 0.01);
-    m_spinTableDamp = mkSpin(0.0,  2.0, 0.01);
+    m_spinPendK     = mkSpin(0.01, 10.0, 0.1);
+    m_spinPendDamp  = mkSpin(0.0,  0.3, 0.01);
+    m_spinTableOx   = mkSpin(0.0,  1.0, 0.01);
+    m_spinTableOy   = mkSpin(0.0,  1.0, 0.01);
+    m_spinTableDamp = mkSpin(0.0,  0.3, 0.01);
     m_spinTableRot  = mkSpin(0.0,  1.0, 0.01);
+
+    m_spinPendRatio = mkSpin(0.5, 2.0, 0.01);
 
     // инициализируем из симуляции
     m_spinPendK    ->setValue(sim.pendulumStiffness());
@@ -88,9 +90,11 @@ void MainWindow::createDockControls()
     m_spinTableDamp->setValue(sim.tableDamping());
     m_spinTableRot ->setValue(sim.tableRotationFreq());
 
+    m_spinPendRatio->setValue(sim.pendulumFreqRatio());
+
 
     m_spinPendAmp  = mkSpin(0.1, 5.0, 0.01);
-    m_spinTableAmp = mkSpin(0.001, 1.0, 0.001);
+    m_spinTableAmp = mkSpin(0.001, 5.0, 0.001);
 
     m_spinPendAmp ->setValue(sim.pendulumAmplitude());
     m_spinTableAmp->setValue(sim.tableAmplitude());
@@ -141,6 +145,8 @@ void MainWindow::createDockControls()
     addParamRow(tr("Table damping"),        m_spinTableDamp,0,  200, 100.0f);
     addParamRow(tr("Table rotation Hz"),    m_spinTableRot, 0,  100, 100.0f);
     addParamRow(tr("Table amplitude"),      m_spinTableAmp, 1,  200, 1000.0f); // 0.001..0.2 примерно
+
+    addParamRow(tr("Pendulum Y/X Ratio"), m_spinPendRatio, 50, 200, 100.0f);
 
 
     // ----- Zoom -----
@@ -216,6 +222,10 @@ void MainWindow::createDockControls()
                 sim.setTableAmplitude(static_cast<float>(v));
             });
 
+    connect(m_spinPendRatio, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, [&sim](double v){
+                sim.setPendulumFreqRatio(static_cast<float>(v));
+            });
 }
 
 
@@ -232,6 +242,8 @@ void MainWindow::syncUiFromSimulation()
 
     m_spinPendAmp ->setValue(sim.pendulumAmplitude());
     m_spinTableAmp->setValue(sim.tableAmplitude());
+
+    m_spinPendRatio->setValue(sim.pendulumFreqRatio());
 
 
 }

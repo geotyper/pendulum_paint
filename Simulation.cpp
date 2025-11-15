@@ -43,29 +43,45 @@ void Simulation::recomputeOmegas()
 
 void Simulation::randomizeInitialConditions()
 {
-    // Маятник — вокруг заданной пользователем амплитуды (±20%)
-    m_Apx0   = m_pAmplitude * frand(0.8f, 1.2f);
-    m_Apy0   = m_pAmplitude * frand(0.8f, 1.2f);
-    m_phi_px = frand(0.0f, 2.0f * PI);
-    m_phi_py = frand(0.0f, 2.0f * PI);
+    // --- 1) Амплитуды ---
 
-    // Стол — вокруг заданной пользователем амплитуды (±20%)
-    float tableA = m_tableAmplitude;
-    m_Atx0   = tableA * frand(0.8f, 1.2f);
-    m_Aty0   = tableA * frand(0.8f, 1.2f);
-    m_phi_tx = frand(0.0f, 2.0f * PI);
-    m_phi_ty = frand(0.0f, 2.0f * PI);
+    // Маятник: достаточно крупный, но с небольшим разбросом
+    m_Apx0 = frand(0.8f, 1.4f);
+    m_Apy0 = frand(0.8f, 1.4f);
 
-    // Вращение стола (оставим как было)
-    m_Arot0   = frand(0.3f, 1.0f);
-    m_phi_rot = frand(0.0f, 2.0f * PI);
+    // Стол: заметно меньше маятника
+    m_Atx0 = frand(0.05f, 0.25f);
+    m_Aty0 = frand(0.05f, 0.25f);
 
-    // Чуть варьируем отношение частот маятника
-    m_pFreqRatio = frand(1.05f, 1.25f);
-    recomputeOmegas();
+    // Вращение стола по углу
+    m_Arot0 = frand(0.3f, 1.0f);
+
+    // --- 2) Фазы маятника: старт "через центр" ---
+
+    // Базовые фазы дают v(0) примерно направленную к центру:
+    // φx = +π/4, φy = -π/4
+    float jitter = 0.15f; // немного случайности
+    m_phi_px =  PI * 0.25f + frand(-jitter, jitter);
+    m_phi_py = -PI * 0.25f + frand(-jitter, jitter);
+
+    // --- 3) Фазы стола: в начале почти в центре, без перекоса ---
+
+    m_phi_tx = 0.0f + frand(-0.1f, 0.1f);
+    m_phi_ty = 0.0f + frand(-0.1f, 0.1f);
+
+    // Стол начинает без поворота, потом медленно закручивается
+    m_phi_rot = 0.0f + frand(-0.1f, 0.1f);
+
+    // --- 4) Отношение частот маятника: близко к 1, но не совсем ---
+
+    //m_pFreqRatio = frand(1.02f, 1.12f); // раньше диапазон был шире
+    //recomputeOmegas();
+
+    // --- 5) Сброс времени ---
 
     m_t = 0.0f;
 }
+
 
 
 

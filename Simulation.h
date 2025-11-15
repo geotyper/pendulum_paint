@@ -54,6 +54,9 @@ public:
     float tableAmplitude() const { return m_tableAmplitude; }
     void  setTableAmplitude(float v) { m_tableAmplitude = v; }
 
+    float pendulumFreqRatio() const { return m_pFreqRatio; }
+    void  setPendulumFreqRatio(float v) { m_pFreqRatio = v; recomputeOmegas(); }
+
 private:
     void randomizeInitialConditions();
     void recomputeOmegas();

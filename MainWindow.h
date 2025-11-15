@@ -23,6 +23,8 @@ private:
     QDoubleSpinBox* m_spinTableDamp  = nullptr;
     QDoubleSpinBox* m_spinTableRot   = nullptr;
 
+    QDoubleSpinBox* m_spinPendRatio  = nullptr;
+
     QDoubleSpinBox* m_spinPendAmp  = nullptr;
     QDoubleSpinBox* m_spinTableAmp = nullptr;
 
