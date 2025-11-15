@@ -70,15 +70,13 @@ void GLWidget::paintGL()
 
 void GLWidget::onFrame()
 {
-    // dt ~ 1/60
-    const float dt = 1.0f / 60.0f;
-    m_timeAccum += dt;
-
-    // Можно сделать несколько шагов за кадр, если хочешь быстрее “раскрутить” рисунок
-    m_sim.step(dt);
-
+    const float dt = 0.01f;        // 10 мс шага
+    for (int i = 0; i < 5; ++i) {  // 5 шагов на кадр
+        m_sim.step(dt);
+    }
     update();
 }
+
 
 void GLWidget::keyPressEvent(QKeyEvent* e)
 {
