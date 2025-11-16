@@ -28,6 +28,10 @@ Simulation::Simulation()
 
     m_maxPathPoints = 60000;
 
+    // Управляются из UI, но зададим старт
+    m_pAmplitude = 1.0f;
+    m_tableAmplitude = 0.1f;
+
     recomputeOmegas();
     reset();
 }
@@ -44,17 +48,11 @@ void Simulation::recomputeOmegas()
 void Simulation::randomizeInitialConditions()
 {
     // --- 1) Амплитуды ---
-
-    // Маятник: достаточно крупный, но с небольшим разбросом
-    m_Apx0 = frand(0.8f, 1.4f);
-    m_Apy0 = frand(0.8f, 1.4f);
-
-    // Стол: заметно меньше маятника
-    m_Atx0 = frand(0.05f, 0.25f);
-    m_Aty0 = frand(0.05f, 0.25f);
-
-    // Вращение стола по углу
-    m_Arot0 = frand(0.3f, 1.0f);
+    // Управляются из UI (m_pAmplitude, m_tableAmplitude)
+    // Здесь задаем только случайные *соотношения*
+    m_pAmpRatioXY = frand(0.9f, 1.1f);
+    m_tAmpRatioXY = frand(0.8f, 1.2f);
+    m_tAmpRatioRot = frand(2.0f, 4.0f); // Вращение делаем заметным
 
     // --- 2) Фазы маятника: старт "через центр" ---
 
@@ -72,13 +70,18 @@ void Simulation::randomizeInitialConditions()
     // Стол начинает без поворота, потом медленно закручивается
     m_phi_rot = 0.0f + frand(-0.1f, 0.1f);
 
-    // --- 4) Отношение частот маятника: близко к 1, но не совсем ---
+    // --- 4) Отношение частот маятника: ---
+    // m_pFreqRatio БОЛЬШЕ НЕ РАНДОМИЗИРУЕТСЯ. Он задается из UI.
+    // recomputeOmegas() вызовется при обновлении UI.
 
-    //m_pFreqRatio = frand(1.02f, 1.12f); // раньше диапазон был шире
-    //recomputeOmegas();
+    // --- 5) Инициализация фаз ---
+    m_phase_px = m_phi_px;
+    m_phase_py = m_phi_py;
+    m_phase_tx = m_phi_tx;
+    m_phase_ty = m_phi_ty;
+    m_phase_rot = m_phi_rot;
 
-    // --- 5) Сброс времени ---
-
+    // --- 6) Сброс времени ---
     m_t = 0.0f;
 }
 
@@ -93,31 +96,43 @@ void Simulation::reset()
 
 void Simulation::step(float dt)
 {
+    // 1. Обновляем общее время (только для затухания)
     m_t += dt;
     const float t = m_t;
 
-    // --- Амплитуды с затуханием ---
-    const float Ap_x = m_Apx0 * std::exp(-m_pDamp * t);
-    const float Ap_y = m_Apy0 * std::exp(-m_pDamp * t);
+    // 2. Обновляем ФАЗЫ инкрементально (!!ВАЖНО!!)
+    //    Теперь при изменении m_omega, фаза будет плавно
+    //    меняться со старого значения, а не скакать.
+    m_phase_px += m_omega_px * dt;
+    m_phase_py += m_omega_py * dt;
+    m_phase_tx += m_omega_tx * dt;
+    m_phase_ty += m_omega_ty * dt;
+    m_phase_rot += m_omega_rot * dt;
 
-    const float At_x = m_Atx0 * std::exp(-m_tableDamp * t);
-    const float At_y = m_Aty0 * std::exp(-m_tableDamp * t);
-    const float A_rot= m_Arot0 * std::exp(-m_tableDamp * t);
+    // --- Амплитуды с затуханием (зависят от общего t) ---
+    // ИСПОЛЬЗУЕМ ПАРАМЕТРЫ ИЗ UI
+    const float Ap_x = (m_pAmplitude) * std::exp(-m_pDamp * t);
+    const float Ap_y = (m_pAmplitude * m_pAmpRatioXY) * std::exp(-m_pDamp * t);
 
-    // --- Маятник ---
-    const float x_p = Ap_x * std::cos(m_omega_px * t + m_phi_px);
-    const float y_p = Ap_y * std::sin(m_omega_py * t + m_phi_py);
+    const float At_x = (m_tableAmplitude) * std::exp(-m_tableDamp * t);
+    const float At_y = (m_tableAmplitude * m_tAmpRatioXY) * std::exp(-m_tableDamp * t);
+    // Амплитуда вращения зависит от амплитуды стола
+    const float A_rot= (m_tableAmplitude * m_tAmpRatioRot) * std::exp(-m_tableDamp * t);
 
-    // --- Стол (смещение центра) ---
-    const float x_t = At_x * std::cos(m_omega_tx * t + m_phi_tx);
-    const float y_t = At_y * std::sin(m_omega_ty * t + m_phi_ty);
+    // --- Маятник (используем m_phase_... вместо t) ---
+    const float x_p = Ap_x * std::cos(m_phase_px);
+    const float y_p = Ap_y * std::sin(m_phase_py);
+
+    // --- Стол (смещение центра) (используем m_phase_... вместо t) ---
+    const float x_t = At_x * std::cos(m_phase_tx);
+    const float y_t = At_y * std::sin(m_phase_ty);
 
     // 1) относительное положение (маятник - стол)
     const float rel_x = x_p - x_t;
     const float rel_y = y_p - y_t;
 
-    // 2) угол вращения стола (медленный)
-    const float theta = A_rot * std::cos(m_omega_rot * t + m_phi_rot);
+    // 2) угол вращения стола (медленный) (используем m_phase_... вместо t)
+    const float theta = A_rot * std::cos(m_phase_rot);
 
     const float c = std::cos(theta);
     const float s = std::sin(theta);
@@ -130,8 +145,8 @@ void Simulation::step(float dt)
     QVector2D p(draw_x, draw_y);
 
     // 3) Масштаб под окно
-    const float scale = 0.5f;
-    p *= scale;
+    // Мы убрали принудительный scale = 0.5f.
+    // Теперь масштабированием занимается только glOrtho (зум) в GLWidget.
 
     m_path.push_back(p);
     if (m_path.size() > m_maxPathPoints) {

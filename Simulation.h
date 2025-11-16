@@ -5,17 +5,17 @@
 
 /**
  * Параметрическая модель:
- *  - маятник: 2D затухающие колебания по X/Y (разные частоты + фазы)
- *  - стол: 2D затухающие колебания по X/Y
- *  - стол дополнительно медленно ВРАЩАЕТСЯ (угол θ(t))
- *  - рисуем точку: p_rel_rot = R(θ) * (p_pend - p_table)
+ * - маятник: 2D затухающие колебания по X/Y (разные частоты + фазы)
+ * - стол: 2D затухающие колебания по X/Y
+ * - стол дополнительно медленно ВРАЩАЕТСЯ (угол θ(t))
+ * - рисуем точку: p_rel_rot = R(θ) * (p_pend - p_table)
  *
  * Параметры, к которым привязан UI:
- *  - pendulumStiffness()    -> базовая частота маятника (Hz)
- *  - pendulumDamping()      -> демпфирование маятника k_p
- *  - tableOmegaX/Y()        -> частоты стола по X/Y (Hz)
- *  - tableDamping()         -> демпфирование стола k_t
- *  - tableRotationFreq()    -> частота вращения стола (Hz)
+ * - pendulumStiffness()    -> базовая частота маятника (Hz)
+ * - pendulumDamping()      -> демпфирование маятника k_p
+ * - tableOmegaX/Y()        -> частоты стола по X/Y (Hz)
+ * - tableDamping()         -> демпфирование стола k_t
+ * - tableRotationFreq()    -> частота вращения стола (Hz)
  */
 class Simulation
 {
@@ -64,29 +64,20 @@ private:
     // время
     float m_t = 0.0f;
 
-    // --- Маятник ---
-    float m_Apx0   = 0.8f;  // нач. амплитуды
-    float m_Apy0   = 0.8f;
-    float m_phi_px = 0.0f;  // фазы
+    // --- Маятник (начальные фазы) ---
+    float m_phi_px = 0.0f;
     float m_phi_py = 0.0f;
 
-    // --- Новые параметры для UI ---
-
-
-
+    // --- Параметры из UI ---
     float m_pAmplitude      = 1.0f;   // базовая амплитуда маятника
     float m_tableAmplitude  = 0.05f;  // базовая амплитуда стола
 
-
-    // --- Стол (смещение) ---
-    float m_Atx0   = 0.3f;
-    float m_Aty0   = 0.3f;
+    // --- Стол (начальные фазы) ---
     float m_phi_tx = 0.0f;
     float m_phi_ty = 0.0f;
 
-    // --- Вращение стола ---
-    float m_Arot0   = 0.5f;   // амплитуда угла (рад)
-    float m_phi_rot = 0.0f;   // начальная фаза
+    // --- Вращение стола (начальная фаза) ---
+    float m_phi_rot = 0.0f;
 
     // параметры (управляются UI)
     float m_pBaseFreq   = 1.0f;   // Hz
@@ -104,6 +95,20 @@ private:
     float m_omega_tx  = 0.0f;
     float m_omega_ty  = 0.0f;
     float m_omega_rot = 0.0f;
+
+    // --- Коэффициенты для "разнообразия" при reset ---
+    // (чтобы X и Y не были всегда одинаковыми)
+    float m_pAmpRatioXY = 1.0f; // Отношение A_py / A_px
+    float m_tAmpRatioXY = 1.0f; // Отношение A_ty / A_tx
+    float m_tAmpRatioRot = 1.0f; // Коэф. для A_rot
+
+    // --- Фазовые аккумуляторы (для плавного
+    //     изменения параметров)
+    float m_phase_px  = 0.0f;
+    float m_phase_py  = 0.0f;
+    float m_phase_tx  = 0.0f;
+    float m_phase_ty  = 0.0f;
+    float m_phase_rot = 0.0f;
 
     // траектория
     std::vector<QVector2D> m_path;
